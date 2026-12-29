@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BIP39 安全实验工具</title>
+<title>单词批量随机生成工具</title>
 
 <style>
 * {
@@ -30,17 +30,17 @@ h1 {
     font-size: 26px;
 }
 
+h2 {
+    font-size: 18px;
+    margin-top: 0;
+}
+
 .panel {
     background: #111b2d;
     border: 1px solid #26354b;
     padding: 20px;
     border-radius: 14px;
     margin-bottom: 18px;
-}
-
-h2 {
-    font-size: 18px;
-    margin-top: 0;
 }
 
 label {
@@ -95,11 +95,6 @@ button:hover {
     filter: brightness(1.15);
 }
 
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
 .green {
     background: #059669;
 }
@@ -137,18 +132,6 @@ button:disabled {
     font-size: 24px;
     color: #38bdf8;
     margin-top: 8px;
-    overflow-wrap: anywhere;
-}
-
-.result {
-    padding: 14px;
-    background: #080e19;
-    border-radius: 8px;
-    margin-top: 15px;
-    font-size: 14px;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-    line-height: 1.8;
 }
 
 .success {
@@ -157,40 +140,6 @@ button:disabled {
 
 .error {
     color: #f87171 !important;
-}
-
-.notice {
-    color: #fbbf24;
-    font-size: 12px;
-    line-height: 1.8;
-    margin-top: 12px;
-}
-
-.progress {
-    height: 8px;
-    background: #26354b;
-    border-radius: 10px;
-    overflow: hidden;
-    margin-top: 15px;
-}
-
-.progress-bar {
-    height: 100%;
-    width: 0%;
-    background: #22c55e;
-    transition: width 0.2s;
-}
-
-.log {
-    background: #080e19;
-    border-radius: 8px;
-    height: 220px;
-    overflow: auto;
-    padding: 12px;
-    margin-top: 15px;
-    font-size: 13px;
-    line-height: 1.8;
-    font-family: monospace;
 }
 
 .check-option {
@@ -205,6 +154,19 @@ button:disabled {
     accent-color: #22c55e;
 }
 
+.result {
+    padding: 14px;
+    background: #080e19;
+    border-radius: 8px;
+    margin-top: 15px;
+    white-space: pre-wrap;
+    line-height: 1.8;
+}
+
+#output {
+    color: #38bdf8;
+}
+
 footer {
     text-align: center;
     color: #64748b;
@@ -213,7 +175,6 @@ footer {
 }
 
 @media(max-width: 480px) {
-
     body {
         padding: 12px;
     }
@@ -225,10 +186,6 @@ footer {
     h1 {
         font-size: 22px;
     }
-
-    .stat strong {
-        font-size: 20px;
-    }
 }
 </style>
 </head>
@@ -237,17 +194,15 @@ footer {
 
 <div class="container">
 
-<h1>BIP39 安全实验工具</h1>
+<h1>单词批量随机生成工具</h1>
 
-<!-- =========================
-     01 导入词库
-========================== -->
+<!-- 01 导入词库 -->
 
 <div class="panel">
 
     <h2>01 / 导入词库</h2>
 
-    <label>导入 TXT 文件</label>
+    <label>导入 TXT 词库文件</label>
 
     <input type="file"
         id="fileInput"
@@ -258,7 +213,7 @@ footer {
     <textarea id="library"
         rows="8"
         spellcheck="false"
-        placeholder="支持空格、逗号及换行分隔"></textarea>
+        placeholder="支持空格、逗号、换行分隔"></textarea>
 
     <div class="buttons">
 
@@ -281,7 +236,7 @@ footer {
         </div>
 
         <div class="stat">
-            <span>词库重复数量</span>
+            <span>重复单词数量</span>
             <strong id="libraryRepeat">0</strong>
         </div>
 
@@ -289,9 +244,7 @@ footer {
 
 </div>
 
-<!-- =========================
-     02 批量随机生成
-========================== -->
+<!-- 02 批量随机生成 -->
 
 <div class="panel">
 
@@ -330,10 +283,10 @@ footer {
     <label class="check-option">
 
         <input type="checkbox"
-            id="autoImport"
+            id="autoCheck"
             checked>
 
-        生成完成后自动导入检测
+        生成完成后自动检测
 
     </label>
 
@@ -344,7 +297,7 @@ footer {
         </button>
 
         <button onclick="copyResult()">
-            复制结果
+            复制全部
         </button>
 
         <button class="gray" onclick="exportResult()">
@@ -365,49 +318,51 @@ footer {
         </div>
 
         <div class="stat">
+            <span>唯一组合</span>
+            <strong id="uniqueCount">0</strong>
+        </div>
+
+        <div class="stat">
             <span>重复组合</span>
             <strong id="duplicate">0</strong>
         </div>
 
+        <div class="stat">
+            <span>组内存在重复</span>
+            <strong id="repeatGroups">0</strong>
+        </div>
+
     </div>
 
-    <label>随机生成结果</label>
+    <label>随机单词生成结果</label>
 
     <textarea id="output"
-        rows="12"
+        rows="15"
         readonly
-        placeholder="等待生成测试数据..."></textarea>
+        placeholder="生成结果将在此显示，每行一组"></textarea>
 
     <div class="buttons">
 
-        <button class="green"
-            onclick="importTestResults(true)">
+        <button class="green" onclick="importResults()">
             自动导入并检测
         </button>
 
     </div>
 
-    <div class="notice">
-        普通随机抽样测试数据，
-        不作为钱包恢复短语。
-    </div>
-
 </div>
 
-<!-- =========================
-     03 自动检测
-========================== -->
+<!-- 03 格式检测 -->
 
 <div class="panel" id="testPanel">
 
-    <h2>03 / 批量格式检测</h2>
+    <h2>03 / 自动格式检测</h2>
 
-    <label>自动导入的测试数据</label>
+    <label>输入或自动导入单词</label>
 
     <textarea id="batchInput"
         rows="10"
         spellcheck="false"
-        placeholder="生成完成后自动导入此处"></textarea>
+        placeholder="每行输入一组单词"></textarea>
 
     <label>每组要求的单词数量</label>
 
@@ -420,7 +375,7 @@ footer {
     <div class="buttons">
 
         <button class="green" onclick="batchCheck()">
-            开始批量检测
+            开始检测
         </button>
 
         <button class="red" onclick="clearBatch()">
@@ -449,224 +404,31 @@ footer {
         </div>
 
         <div class="stat">
-            <span>组内存在重复</span>
-            <strong id="repeatedCount">0</strong>
-        </div>
-
-        <div class="stat">
             <span>整组重复</span>
             <strong id="duplicateCount">0</strong>
         </div>
 
-        <div class="stat">
-            <span>检测进度</span>
-            <strong id="checkProgress">0%</strong>
-        </div>
-
-    </div>
-
-    <div class="progress">
-
-        <div class="progress-bar"
-            id="progressBar"></div>
-
-    </div>
-
-    <div class="log" id="checkLog">
-        等待批量检测...
     </div>
 
     <div class="result" id="batchStatus">
-        尚未检测
-    </div>
-
-    <hr style="border:0;border-top:1px solid #334155;margin:25px 0">
-
-    <h2>BIP39 独立校验</h2>
-
-    <label>单组公开测试短语</label>
-
-    <textarea id="mnemonic"
-        rows="4"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="请输入公开测试短语"></textarea>
-
-    <div class="buttons">
-
-        <button onclick="loadVector()">
-            加载公开测试向量
-        </button>
-
-        <button class="green" onclick="validate()">
-            BIP39 校验
-        </button>
-
-        <button class="red" onclick="clearValidation()">
-            清空
-        </button>
-
-    </div>
-
-    <div class="result" id="validation">
-        等待 BIP39 校验...
-    </div>
-
-    <div class="notice">
-        批量格式检测与 BIP39 校验和验证相互独立。
-        请勿输入真实钱包恢复短语。
-    </div>
-
-</div>
-
-<!-- =========================
-     04 TronLink 主网钱包
-========================== -->
-
-<div class="panel">
-
-    <h2>04 / TronLink 主网钱包</h2>
-
-    <div class="buttons">
-
-        <button id="connectButton"
-            onclick="connectWallet()">
-            连接 TronLink
-        </button>
-
-        <button class="green"
-            id="balanceButton"
-            onclick="checkBalance()">
-            查询余额
-        </button>
-
-    </div>
-
-    <label>钱包地址</label>
-
-    <div class="result" id="address">
-        尚未连接
-    </div>
-
-    <label>当前节点</label>
-
-    <div class="result" id="node">
-        尚未检测
-    </div>
-
-    <div class="stats">
-
-        <div class="stat">
-            <span>TRX 主网余额</span>
-            <strong class="success" id="trx">--</strong>
-        </div>
-
-        <div class="stat">
-            <span>USDT 主网余额</span>
-            <strong class="success" id="usdt">--</strong>
-        </div>
-
-    </div>
-
-    <div class="buttons">
-
-        <button class="gray" onclick="copyAddress()">
-            复制钱包地址
-        </button>
-
-        <button class="gray" onclick="openExplorer()">
-            查看区块链记录
-        </button>
-
-    </div>
-
-    <div class="result" id="walletStatus">
-        等待连接钱包...
+        等待检测...
     </div>
 
 </div>
 
 <footer>
-    BIP39 SECURITY LAB · TRON MAINNET
+    RANDOM WORD GENERATOR
 </footer>
 
 </div>
 
-<script type="module">
+<script>
 
 const $ = id => document.getElementById(id);
 
-let address = "";
-let walletBusy = false;
-let walletVersion = 0;
-let validationVersion = 0;
-
-const USDT =
-    "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
-
-// ==============================
-// 公共工具
-// ==============================
-
-function validInteger(value, min, max) {
-
-    return Number.isInteger(value) &&
-           value >= min &&
-           value <= max;
-}
-
-async function copyText(text) {
-
-    if (!text) {
-
-        alert("没有可复制的内容");
-        return;
-    }
-
-    try {
-
-        await navigator.clipboard.writeText(text);
-
-        alert("复制成功");
-
-    } catch {
-
-        const area = document.createElement("textarea");
-
-        area.value = text;
-
-        document.body.appendChild(area);
-
-        area.select();
-
-        let success = false;
-
-        try {
-
-            success = document.execCommand("copy");
-
-        } catch {}
-
-        area.remove();
-
-        alert(success ? "复制成功" : "复制失败");
-    }
-}
-
-function addLog(message, type = "") {
-
-    const line = document.createElement("div");
-
-    line.className = type;
-
-    line.textContent = message;
-
-    $("checkLog").appendChild(line);
-}
-
-// ==============================
-// 01 词库管理
-// ==============================
+// ==========================
+// 词库管理
+// ==========================
 
 function rawLibrary() {
 
@@ -684,7 +446,6 @@ function getLibrary() {
 function updateLibrary() {
 
     const raw = rawLibrary();
-
     const unique = getLibrary();
 
     $("libraryCount").textContent =
@@ -715,37 +476,39 @@ $("fileInput").addEventListener(
 
         } catch {
 
-            alert("词库文件读取失败");
+            alert("文件读取失败");
         }
     }
 );
 
-window.loadDemo = function() {
+function loadDemo() {
 
-    $("library").value = Array.from(
-        { length: 2048 },
-        (_, i) =>
-            "sample_" +
-            String(i + 1).padStart(4, "0")
-    ).join("\n");
+    $("library").value = [
+        "apple", "orange", "banana",
+        "grape", "watermelon", "lemon",
+        "cherry", "peach", "pear",
+        "mango", "blueberry", "coconut",
+        "pineapple", "strawberry",
+        "raspberry", "papaya"
+    ].join("\n");
 
     updateLibrary();
-};
+}
 
-window.clearLibrary = function() {
+function clearLibrary() {
 
     $("library").value = "";
 
     $("fileInput").value = "";
 
     updateLibrary();
-};
+}
 
-// ==============================
-// 02 批量随机生成
-// ==============================
+// ==========================
+// 批量随机生成
+// ==========================
 
-window.generate = function() {
+function generate() {
 
     const library = getLibrary();
 
@@ -753,27 +516,36 @@ window.generate = function() {
 
     const count = Number($("groupCount").value);
 
-    const repeat = $("repeat").value === "yes";
+    const allowRepeat =
+        $("repeat").value === "yes";
 
     if (!library.length) {
 
-        alert("请先导入测试词库");
+        alert("请先导入词库");
         return;
     }
 
-    if (!validInteger(size, 1, 100)) {
+    if (
+        !Number.isInteger(size) ||
+        size < 1 ||
+        size > 100
+    ) {
 
         alert("每组数量必须为1至100");
         return;
     }
 
-    if (!validInteger(count, 1, 10000)) {
+    if (
+        !Number.isInteger(count) ||
+        count < 1 ||
+        count > 10000
+    ) {
 
         alert("生成组数必须为1至10000");
         return;
     }
 
-    if (!repeat && library.length < size) {
+    if (!allowRepeat && library.length < size) {
 
         alert("词库数量不足");
         return;
@@ -783,9 +555,11 @@ window.generate = function() {
 
     const unique = new Set();
 
+    let repeatedGroups = 0;
+
     for (let i = 0; i < count; i++) {
 
-        const pool = repeat
+        const pool = allowRepeat
             ? library
             : [...library];
 
@@ -799,7 +573,7 @@ window.generate = function() {
 
             group.push(pool[index]);
 
-            if (!repeat) {
+            if (!allowRepeat) {
 
                 pool[index] =
                     pool[pool.length - 1];
@@ -808,40 +582,79 @@ window.generate = function() {
             }
         }
 
+        if (new Set(group).size < group.length) {
+
+            repeatedGroups++;
+        }
+
         const line = group.join(" ");
 
         unique.add(line);
 
-        // 已去除 TEST 数字编号
+        // 只输出单词，不添加编号或前缀
 
-        result.push("测试数据：" + line);
+        result.push(line);
     }
 
     $("output").value = result.join("\n");
 
-    $("generated").textContent = result.length;
+    $("generated").textContent =
+        result.length;
+
+    $("uniqueCount").textContent =
+        unique.size;
 
     $("duplicate").textContent =
         result.length - unique.size;
 
-    if ($("autoImport").checked) {
+    $("repeatGroups").textContent =
+        repeatedGroups;
 
-        window.importTestResults(false);
+    if ($("autoCheck").checked) {
+
+        importResults(false);
     }
-};
+}
 
-window.copyResult = async function() {
+// ==========================
+// 复制结果
+// ==========================
 
-    await copyText($("output").value);
-};
-
-window.exportResult = function() {
+async function copyResult() {
 
     const text = $("output").value;
 
     if (!text) {
 
-        alert("请先生成测试数据");
+        alert("请先生成单词");
+        return;
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(text);
+
+        alert("复制成功");
+
+    } catch {
+
+        $("output").select();
+
+        alert("请手动复制选中的内容");
+    }
+}
+
+// ==========================
+// 导出 TXT
+// ==========================
+
+function exportResult() {
+
+    const text = $("output").value;
+
+    if (!text) {
+
+        alert("没有可导出的内容");
         return;
     }
 
@@ -856,7 +669,7 @@ window.exportResult = function() {
 
     a.href = url;
 
-    a.download = "word-test-" + Date.now() + ".txt";
+    a.download = "random-words.txt";
 
     document.body.appendChild(a);
 
@@ -869,37 +682,46 @@ window.exportResult = function() {
         URL.revokeObjectURL(url);
 
     }, 1000);
-};
+}
 
-window.clearResult = function() {
+// ==========================
+// 清空生成结果
+// ==========================
+
+function clearResult() {
 
     $("output").value = "";
 
-    $("generated").textContent = "0";
+    [
+        "generated",
+        "uniqueCount",
+        "duplicate",
+        "repeatGroups"
+    ].forEach(id => {
 
-    $("duplicate").textContent = "0";
-};
+        $(id).textContent = "0";
+    });
+}
 
-// ==============================
-// 自动导入第03模块
-// ==============================
+// ==========================
+// 自动导入
+// ==========================
 
-window.importTestResults = function(scroll = true) {
+function importResults(scroll = true) {
 
-    const text = $("output").value.trim();
+    if (!$("output").value.trim()) {
 
-    if (!text) {
-
-        alert("请先批量生成测试单词");
+        alert("请先生成单词");
         return;
     }
 
-    $("batchInput").value = text;
+    $("batchInput").value =
+        $("output").value;
 
     $("expectedSize").value =
         $("groupSize").value;
 
-    window.batchCheck();
+    batchCheck();
 
     if (scroll) {
 
@@ -908,13 +730,13 @@ window.importTestResults = function(scroll = true) {
             block: "start"
         });
     }
-};
+}
 
-// ==============================
-// 03 批量格式检测
-// ==============================
+// ==========================
+// 自动格式检测
+// ==========================
 
-window.batchCheck = function() {
+function batchCheck() {
 
     const text = $("batchInput").value.trim();
 
@@ -927,9 +749,13 @@ window.batchCheck = function() {
         return;
     }
 
-    if (!validInteger(expected, 1, 100)) {
+    if (
+        !Number.isInteger(expected) ||
+        expected < 1 ||
+        expected > 100
+    ) {
 
-        alert("每组单词数量设置错误");
+        alert("检测数量设置错误");
         return;
     }
 
@@ -940,31 +766,29 @@ window.batchCheck = function() {
 
     let correct = 0;
     let incorrect = 0;
-    let repeated = 0;
     let duplicate = 0;
+    let repeated = 0;
 
     const seen = new Set();
 
-    $("checkLog").textContent = "";
-
-    $("progressBar").style.width = "0%";
-
-    groups.forEach((line, index) => {
-
-        // 兼容旧编号和新测试标识
+    groups.forEach(line => {
 
         const words = line
-            .replace(/^(TEST-\d+:|测试数据：)\s*/i, "")
-            .trim()
             .split(/\s+/)
             .filter(Boolean);
 
         const key = words.join(" ");
 
-        const repeats =
-            words.length - new Set(words).size;
+        if (words.length === expected) {
 
-        if (repeats > 0) {
+            correct++;
+
+        } else {
+
+            incorrect++;
+        }
+
+        if (new Set(words).size < words.length) {
 
             repeated++;
         }
@@ -975,35 +799,6 @@ window.batchCheck = function() {
         }
 
         seen.add(key);
-
-        if (words.length === expected) {
-
-            correct++;
-
-            if (index < 300) {
-
-                addLog(
-                    "第 " + (index + 1) +
-                    " 组：数量正确，组内重复 " +
-                    repeats + " 个",
-                    "success"
-                );
-            }
-
-        } else {
-
-            incorrect++;
-
-            if (index < 300) {
-
-                addLog(
-                    "第 " + (index + 1) +
-                    " 组：数量错误，实际 " +
-                    words.length + " 个单词",
-                    "error"
-                );
-            }
-        }
     });
 
     $("totalChecked").textContent =
@@ -1015,37 +810,24 @@ window.batchCheck = function() {
     $("incorrectCount").textContent =
         incorrect;
 
-    $("repeatedCount").textContent =
-        repeated;
-
     $("duplicateCount").textContent =
         duplicate;
 
-    $("checkProgress").textContent = "100%";
-
-    $("progressBar").style.width = "100%";
-
-    if (groups.length > 300) {
-
-        addLog(
-            "仅显示前300组日志，统计包含全部组数。"
-        );
-    }
-
-    addLog("全部格式检测完成", "success");
-
     $("batchStatus").textContent = [
-        "批量格式检测完成",
+        "检测完成",
         "总组数：" + groups.length,
         "数量正确：" + correct,
         "数量错误：" + incorrect,
         "组内存在重复：" + repeated,
-        "整组重复：" + duplicate,
-        "BIP39 校验和：未进行批量校验"
+        "整组重复：" + duplicate
     ].join("\n");
-};
+}
 
-window.clearBatch = function() {
+// ==========================
+// 清空检测
+// ==========================
+
+function clearBatch() {
 
     $("batchInput").value = "";
 
@@ -1053,515 +835,15 @@ window.clearBatch = function() {
         "totalChecked",
         "correctCount",
         "incorrectCount",
-        "repeatedCount",
         "duplicateCount"
     ].forEach(id => {
 
         $(id).textContent = "0";
     });
 
-    $("checkProgress").textContent = "0%";
-
-    $("progressBar").style.width = "0%";
-
-    $("checkLog").textContent =
-        "等待批量检测...";
-
     $("batchStatus").textContent =
-        "尚未检测";
-};
-
-// ==============================
-// BIP39 独立校验
-// ==============================
-
-window.loadVector = function() {
-
-    validationVersion++;
-
-    $("mnemonic").value =
-        Array(11).fill("abandon").join(" ")
-        + " about";
-
-    $("validation").className = "result";
-
-    $("validation").textContent =
-        "已加载公开测试向量";
-};
-
-window.validate = async function() {
-
-    const version = ++validationVersion;
-
-    const result = $("validation");
-
-    const phrase = $("mnemonic").value
-        .normalize("NFKD")
-        .trim()
-        .replace(/\s+/g, " ");
-
-    const words = phrase
-        .split(" ")
-        .filter(Boolean);
-
-    if (![12, 15, 18, 21, 24].includes(words.length)) {
-
-        result.className = "result error";
-
-        result.textContent =
-            "单词数量不符合 BIP39";
-
-        return;
-    }
-
-    result.className = "result";
-
-    result.textContent =
-        "正在加载 BIP39 校验模块...";
-
-    try {
-
-        const { validateMnemonic } =
-            await import(
-                "https://cdn.jsdelivr.net/npm/@scure/bip39@1.5.4/+esm"
-            );
-
-        const { wordlist } =
-            await import(
-                "https://cdn.jsdelivr.net/npm/@scure/bip39@1.5.4/wordlists/english.js/+esm"
-            );
-
-        if (version !== validationVersion) return;
-
-        const valid =
-            validateMnemonic(phrase, wordlist);
-
-        result.className = valid
-            ? "result success"
-            : "result error";
-
-        result.textContent = valid
-            ? "BIP39 校验通过：词库及校验和有效"
-            : "BIP39 校验失败：词库或校验和错误";
-
-    } catch (error) {
-
-        if (version !== validationVersion) return;
-
-        result.className = "result error";
-
-        result.textContent =
-            "校验模块加载失败：" + error.message;
-    }
-};
-
-window.clearValidation = function() {
-
-    validationVersion++;
-
-    $("mnemonic").value = "";
-
-    $("validation").className = "result";
-
-    $("validation").textContent =
-        "等待 BIP39 校验...";
-};
-
-$("mnemonic").addEventListener("input", () => {
-
-    validationVersion++;
-
-    $("validation").className = "result";
-
-    $("validation").textContent =
-        "等待 BIP39 校验...";
-});
-
-// ==============================
-// 04 TronLink 主网连接
-// ==============================
-
-function getTronWeb() {
-
-    return window.tronLink?.tronWeb ||
-           window.tronWeb ||
-           null;
+        "等待检测...";
 }
-
-function isMainnet(tronWeb) {
-
-    try {
-
-        const url = new URL(
-            tronWeb.fullNode.host
-        );
-
-        return url.protocol === "https:" &&
-               url.hostname === "api.trongrid.io";
-
-    } catch {
-
-        return false;
-    }
-}
-
-function setWalletBusy(value) {
-
-    walletBusy = value;
-
-    $("connectButton").disabled = value;
-
-    $("balanceButton").disabled = value;
-}
-
-function resetWallet() {
-
-    walletVersion++;
-
-    address = "";
-
-    $("address").textContent = "尚未连接";
-
-    $("node").textContent = "尚未检测";
-
-    $("trx").textContent = "--";
-
-    $("usdt").textContent = "--";
-}
-
-function walletMessage(message, type = "") {
-
-    $("walletStatus").className =
-        "result " + type;
-
-    $("walletStatus").textContent = message;
-}
-
-async function waitForWallet() {
-
-    for (let i = 0; i < 20; i++) {
-
-        const tronWeb = getTronWeb();
-
-        if (tronWeb?.defaultAddress?.base58) {
-
-            return tronWeb;
-        }
-
-        await new Promise(resolve => {
-
-            setTimeout(resolve, 150);
-        });
-    }
-
-    throw new Error("无法获取授权钱包地址");
-}
-
-window.connectWallet = async function() {
-
-    if (walletBusy) return;
-
-    resetWallet();
-
-    setWalletBusy(true);
-
-    try {
-
-        if (!window.tronLink) {
-
-            throw new Error(
-                "请安装并解锁 TronLink"
-            );
-        }
-
-        walletMessage("正在请求钱包连接授权...");
-
-        const response =
-            await window.tronLink.request({
-                method: "tron_requestAccounts"
-            });
-
-        if (
-            response?.code !== undefined &&
-            response.code !== 200
-        ) {
-
-            throw new Error("钱包授权未完成");
-        }
-
-        const tronWeb = await waitForWallet();
-
-        $("node").textContent =
-            tronWeb.fullNode?.host || "未知节点";
-
-        if (!isMainnet(tronWeb)) {
-
-            throw new Error(
-                "请切换至 TRON 主网默认节点"
-            );
-        }
-
-        address = tronWeb.defaultAddress.base58;
-
-        walletVersion++;
-
-        $("address").textContent = address;
-
-        walletMessage(
-            "主网钱包连接成功",
-            "success"
-        );
-
-    } catch (error) {
-
-        walletMessage(
-            "连接失败：" + error.message,
-            "error"
-        );
-
-    } finally {
-
-        setWalletBusy(false);
-    }
-
-    if (address) {
-
-        await window.checkBalance();
-    }
-};
-
-// ==============================
-// 余额格式化
-// ==============================
-
-function formatUnits(raw) {
-
-    const value = BigInt(raw.toString());
-
-    const whole = value / 1000000n;
-
-    const fraction = (value % 1000000n)
-        .toString()
-        .padStart(6, "0")
-        .replace(/0+$/, "");
-
-    return whole.toString() +
-        (fraction ? "." + fraction : "");
-}
-
-function checkCurrentWallet(expected, version) {
-
-    const tronWeb = getTronWeb();
-
-    if (
-        version !== walletVersion ||
-        !isMainnet(tronWeb) ||
-        address !== expected ||
-        tronWeb?.defaultAddress?.base58 !== expected
-    ) {
-
-        resetWallet();
-
-        throw new Error(
-            "钱包或网络发生变化，请重新连接"
-        );
-    }
-
-    return tronWeb;
-}
-
-// ==============================
-// 查询钱包余额
-// ==============================
-
-window.checkBalance = async function() {
-
-    if (walletBusy) return;
-
-    if (!address) {
-
-        alert("请先连接 TronLink");
-        return;
-    }
-
-    setWalletBusy(true);
-
-    const current = address;
-
-    const version = walletVersion;
-
-    $("trx").textContent = "--";
-
-    $("usdt").textContent = "--";
-
-    walletMessage("正在查询主网余额...");
-
-    try {
-
-        const tronWeb =
-            checkCurrentWallet(current, version);
-
-        const errors = [];
-
-        try {
-
-            const trx =
-                await tronWeb.trx.getBalance(current);
-
-            checkCurrentWallet(current, version);
-
-            $("trx").textContent =
-                formatUnits(trx);
-
-        } catch (error) {
-
-            checkCurrentWallet(current, version);
-
-            errors.push(
-                "TRX 查询失败：" + error.message
-            );
-        }
-
-        try {
-
-            const contract = await tronWeb
-                .contract()
-                .at(USDT);
-
-            const usdt = await contract
-                .balanceOf(current)
-                .call();
-
-            checkCurrentWallet(current, version);
-
-            $("usdt").textContent =
-                formatUnits(usdt);
-
-        } catch (error) {
-
-            checkCurrentWallet(current, version);
-
-            errors.push(
-                "USDT 查询失败：" + error.message
-            );
-        }
-
-        if (errors.length) {
-
-            walletMessage(
-                errors.join("\n"),
-                "error"
-            );
-
-        } else {
-
-            walletMessage(
-                "主网余额查询完成",
-                "success"
-            );
-        }
-
-    } catch (error) {
-
-        walletMessage(
-            "查询失败：" + error.message,
-            "error"
-        );
-
-    } finally {
-
-        setWalletBusy(false);
-    }
-};
-
-// ==============================
-// 复制钱包地址
-// ==============================
-
-window.copyAddress = async function() {
-
-    if (!address) {
-
-        alert("请先连接钱包");
-        return;
-    }
-
-    try {
-
-        checkCurrentWallet(address, walletVersion);
-
-        await copyText(address);
-
-    } catch (error) {
-
-        walletMessage(error.message, "error");
-    }
-};
-
-// ==============================
-// 查看区块链记录
-// ==============================
-
-window.openExplorer = function() {
-
-    if (!address) {
-
-        alert("请先连接钱包");
-        return;
-    }
-
-    try {
-
-        checkCurrentWallet(address, walletVersion);
-
-        window.open(
-            "https://tronscan.org/#/address/" +
-            encodeURIComponent(address),
-            "_blank",
-            "noopener,noreferrer"
-        );
-
-    } catch (error) {
-
-        walletMessage(error.message, "error");
-    }
-};
-
-// ==============================
-// 监听钱包变化
-// ==============================
-
-setInterval(() => {
-
-    if (!address) return;
-
-    try {
-
-        checkCurrentWallet(address, walletVersion);
-
-    } catch (error) {
-
-        walletMessage(error.message, "error");
-    }
-
-}, 1500);
-
-window.addEventListener("message", event => {
-
-    if (event.source !== window) return;
-
-    const action = event.data?.message?.action;
-
-    if (action === "disconnect" && address) {
-
-        resetWallet();
-
-        walletMessage(
-            "钱包已断开连接",
-            "error"
-        );
-    }
-});
 
 </script>
 
