@@ -4,814 +4,434 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TRON 钱包安全实验室</title>
-
+<title>TRON 钱包余额查询</title>
 <style>
 * {
     box-sizing: border-box;
 }
-
 body {
     margin: 0;
     padding: 20px;
-    background: #080e19;
+    background: #090e19;
     color: #ffffff;
     font-family: Arial, sans-serif;
 }
-
 .container {
     max-width: 850px;
-    margin: auto;
+    margin: 30px auto;
 }
-
-h1 {
-    text-align: center;
-    font-size: 26px;
-    color: #38bdf8;
-}
-
-.subtitle {
-    text-align: center;
-    color: #94a3b8;
-    font-size: 13px;
-    margin-bottom: 25px;
-}
-
 .panel {
-    background: #111b2d;
-    border: 1px solid #26354b;
+    background: #141c2c;
+    border: 1px solid #293449;
     border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 18px;
+    padding: 24px;
 }
-
-h2 {
-    font-size: 18px;
+h1 {
+    font-size: 25px;
     margin-top: 0;
 }
-
-label {
-    display: block;
-    color: #94a3b8;
-    font-size: 14px;
-    margin: 12px 0 8px;
-}
-
-input, select {
-    width: 100%;
-    padding: 13px;
-    background: #080e19;
-    color: white;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    font-size: 16px;
-}
-
 .buttons {
     display: flex;
+    gap: 12px;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 16px;
 }
-
 button {
     flex: 1;
-    min-width: 100px;
-    padding: 13px;
-    border: none;
-    border-radius: 8px;
+    padding: 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #395bea;
     color: white;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: bold;
     cursor: pointer;
 }
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+button:hover {
+    opacity: .85;
 }
-
-.blue {
-    background: #2563eb;
-}
-
 .green {
-    background: #059669;
+    background: #21966c;
 }
-
-.red {
-    background: #dc2626;
-}
-
 .gray {
-    background: #334155;
+    background: #354155;
 }
-
-.stats {
+.info {
+    margin: 22px 0;
+}
+.label {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+.value {
+    padding: 15px;
+    background: #0b111d;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+.balance-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-top: 18px;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
 }
-
-.stat {
-    padding: 16px 8px;
-    background: #080e19;
-    border-radius: 10px;
+.balance-card {
+    background: #0b111d;
+    border-radius: 12px;
+    padding: 25px 12px;
     text-align: center;
 }
-
-.stat span {
-    display: block;
-    font-size: 12px;
-    color: #94a3b8;
-}
-
-.stat strong {
-    display: block;
-    font-size: 24px;
-    margin-top: 8px;
-    color: #38bdf8;
+.amount {
+    color: #48dbb0;
+    font-size: 28px;
+    font-weight: bold;
     overflow-wrap: anywhere;
 }
-
-.progress {
-    height: 8px;
-    background: #26354b;
-    border-radius: 10px;
-    overflow: hidden;
-    margin-top: 18px;
-}
-
-.progress-bar {
-    width: 0%;
-    height: 100%;
-    background: #22c55e;
-}
-
-.log {
-    height: 180px;
-    overflow: auto;
-    background: #080e19;
+#log {
+    margin-top: 20px;
+    padding: 15px;
+    background: #080d16;
     border-radius: 8px;
-    padding: 12px;
-    margin-top: 15px;
-    font-family: monospace;
-    font-size: 12px;
-    line-height: 1.8;
-    color: #94a3b8;
-}
-
-.success {
-    color: #22c55e;
-}
-
-.error {
-    color: #f87171;
-}
-
-.address {
-    padding: 14px;
-    background: #080e19;
-    border-radius: 8px;
-    overflow-wrap: anywhere;
     font-size: 13px;
-    color: #38bdf8;
-    margin-top: 12px;
+    color: #9cabc1;
+    white-space: pre-wrap;
 }
-
 .notice {
-    color: #fbbf24;
-    font-size: 12px;
+    color: #e5c56b;
+    font-size: 13px;
     line-height: 1.8;
-    margin-top: 15px;
 }
-
-footer {
-    text-align: center;
-    font-size: 12px;
-    color: #64748b;
-}
-
-@media (max-width: 480px) {
+@media(max-width: 500px) {
     body {
-        padding: 12px;
+        padding: 10px;
     }
-
     .panel {
-        padding: 15px;
+        padding: 16px;
     }
-
-    h1 {
+    .amount {
         font-size: 22px;
     }
 }
 </style>
 </head>
-
 <body>
 
 <div class="container">
-
-<h1>TRON 钱包安全实验室</h1>
-<div class="subtitle">
-    随机碰撞模拟 · TronLink · Nile 测试网
-</div>
-
 <div class="panel">
 
-    <h2>01 / 随机碰撞测试</h2>
+<h1>TRON 主网钱包查询</h1>
 
-    <label>随机空间</label>
+<p class="notice">
+仅查询当前授权钱包的公开余额，
+不会读取助记词、私钥或发起交易。
+</p>
 
-    <select id="bits">
-        <option value="8">8 位测试空间</option>
-        <option value="16" selected>16 位测试空间</option>
-        <option value="24">24 位测试空间</option>
-        <option value="32">32 位测试空间</option>
-        <option value="128">128 位随机空间</option>
-    </select>
-
-    <label>测试次数</label>
-
-    <input
-        type="number"
-        id="amount"
-        value="10000"
-        min="1"
-        max="1000000"
-    >
-
-    <div class="buttons">
-        <button class="green" id="startButton"
-            onclick="startTest()">开始测试</button>
-
-        <button class="red"
-            onclick="stopTest()">停止测试</button>
-
-        <button class="gray"
-            onclick="clearTest()">清空记录</button>
-    </div>
-
-    <div class="stats">
-
-        <div class="stat">
-            <span>已测试次数</span>
-            <strong id="tested">0</strong>
-        </div>
-
-        <div class="stat">
-            <span>唯一随机值</span>
-            <strong id="unique">0</strong>
-        </div>
-
-        <div class="stat">
-            <span>重复次数</span>
-            <strong id="collisions">0</strong>
-        </div>
-
-        <div class="stat">
-            <span>实际重复比例</span>
-            <strong id="rate">0%</strong>
-        </div>
-
-    </div>
-
-    <div class="progress">
-        <div class="progress-bar" id="progress"></div>
-    </div>
-
-    <div class="log" id="testLog">
-        等待开始测试...
-    </div>
-
-    <div class="notice">
-        本模块仅生成随机测试值，不生成真实钱包助记词或私钥。
-    </div>
-
+<div class="buttons">
+    <button onclick="connectWallet()">
+        连接 TronLink
+    </button>
+    <button class="green" onclick="getBalance()">
+        查询余额
+    </button>
 </div>
 
-<div class="panel">
-
-    <h2>02 / TronLink 钱包连接</h2>
-
-    <div class="buttons">
-
-        <button class="blue"
-            onclick="connectWallet()">
-            连接 TronLink
-        </button>
-
-        <button class="green"
-            onclick="queryBalance()">
-            查询余额
-        </button>
-
-    </div>
-
-    <label>连接状态</label>
-    <div id="walletStatus">尚未连接</div>
-
-    <label>当前网络</label>
-    <div id="network">未知</div>
-
-    <label>钱包地址</label>
-    <div class="address" id="address">
-        尚未获取钱包地址
-    </div>
-
-    <div class="buttons">
-        <button class="gray"
-            onclick="copyAddress()">复制钱包地址</button>
-
-        <button class="gray"
-            onclick="openExplorer()">查看区块链记录</button>
-    </div>
-
-    <div class="stats">
-
-        <div class="stat">
-            <span>TRX 测试币余额</span>
-            <strong id="trx">--</strong>
-        </div>
-
-        <div class="stat">
-            <span>USDT 测试币余额</span>
-            <strong id="usdt">--</strong>
-        </div>
-
-    </div>
-
-    <label>USDT 测试代币合约地址（选填）</label>
-
-    <input
-        id="tokenAddress"
-        placeholder="输入 Nile 测试网代币合约地址"
-    >
-
-    <div class="log" id="walletLog">
-        等待连接 TronLink...
-    </div>
-
-    <div class="notice">
-        请先在 TronLink 中切换至 Nile 测试网。
-        本页面不会请求助记词、私钥或转账授权。
-    </div>
-
+<div class="info">
+    <div class="label">连接状态</div>
+    <div class="value" id="status">尚未连接</div>
 </div>
 
-<footer>
-    TRON SECURITY LAB · 本地安全实验工具
-</footer>
+<div class="info">
+    <div class="label">当前网络</div>
+    <div class="value" id="network">尚未识别</div>
+</div>
 
+<div class="info">
+    <div class="label">钱包地址</div>
+    <div class="value" id="address">尚未获取</div>
+</div>
+
+<div class="buttons">
+    <button class="gray" onclick="copyAddress()">
+        复制钱包地址
+    </button>
+    <button class="gray" onclick="openExplorer()">
+        查看链上信息
+    </button>
+</div>
+
+<div class="balance-grid">
+    <div class="balance-card">
+        <div class="label">TRX 真实余额</div>
+        <div class="amount" id="trx">--</div>
+    </div>
+
+    <div class="balance-card">
+        <div class="label">USDT 真实余额</div>
+        <div class="amount" id="usdt">--</div>
+    </div>
+</div>
+
+<div id="log">等待连接钱包...</div>
+
+</div>
 </div>
 
 <script>
 
-const $ = id => document.getElementById(id);
+const USDT_CONTRACT =
+    "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 
-let running = false;
-let runId = 0;
-let tested = 0;
-let collisions = 0;
-let seen = new Set();
 let walletAddress = "";
 
-function addLog(id, message, type = "") {
-
-    const box = $(id);
-    const line = document.createElement("div");
-
-    line.className = type;
-
-    line.textContent =
+function log(message) {
+    document.getElementById("log").textContent =
         "[" + new Date().toLocaleTimeString() + "] "
         + message;
-
-    box.appendChild(line);
-
-    while (box.children.length > 150) {
-        box.removeChild(box.firstChild);
-    }
-
-    box.scrollTop = box.scrollHeight;
 }
 
-// ==============================
-// 随机碰撞模拟
-// ==============================
-
-function randomValue(bits) {
-
-    const bytes = new Uint8Array(bits / 8);
-
-    crypto.getRandomValues(bytes);
-
-    return Array.from(bytes)
-        .map(value => value.toString(16).padStart(2, "0"))
-        .join("");
+function setText(id, value) {
+    document.getElementById(id).textContent = value;
 }
 
-function updateStats(total) {
-
-    $("tested").textContent = tested.toLocaleString();
-
-    $("unique").textContent = seen.size.toLocaleString();
-
-    $("collisions").textContent =
-        collisions.toLocaleString();
-
-    $("rate").textContent = tested
-        ? (collisions / tested * 100).toFixed(4) + "%"
-        : "0%";
-
-    $("progress").style.width = total
-        ? Math.min(100, tested / total * 100) + "%"
-        : "0%";
+function resetBalance() {
+    setText("trx", "--");
+    setText("usdt", "--");
 }
-
-async function startTest() {
-
-    if (running) return;
-
-    const bits = Number($("bits").value);
-    const total = Number($("amount").value);
-
-    if (!Number.isInteger(total) ||
-        total < 1 ||
-        total > 1000000) {
-
-        alert("请输入1至1000000之间的整数");
-        return;
-    }
-
-    clearTest();
-
-    const currentRun = ++runId;
-
-    running = true;
-
-    $("startButton").disabled = true;
-
-    addLog("testLog", "开始 " + bits + " 位随机碰撞实验");
-
-    while (
-        running &&
-        currentRun === runId &&
-        tested < total
-    ) {
-
-        const batch = Math.min(500, total - tested);
-
-        for (let i = 0; i < batch; i++) {
-
-            const value = randomValue(bits);
-
-            tested++;
-
-            if (seen.has(value)) {
-
-                collisions++;
-
-                if (collisions <= 100) {
-
-                    addLog(
-                        "testLog",
-                        "发现重复测试值：" + value,
-                        "success"
-                    );
-                }
-
-            } else {
-
-                seen.add(value);
-
-            }
-        }
-
-        updateStats(total);
-
-        await new Promise(resolve =>
-            setTimeout(resolve, 0)
-        );
-    }
-
-    if (currentRun !== runId) return;
-
-    running = false;
-
-    $("startButton").disabled = false;
-
-    addLog(
-        "testLog",
-        tested >= total
-            ? "测试完成，重复次数：" + collisions
-            : "测试已停止",
-        "success"
-    );
-}
-
-function stopTest() {
-    running = false;
-}
-
-function clearTest() {
-
-    runId++;
-    running = false;
-
-    tested = 0;
-    collisions = 0;
-    seen.clear();
-
-    $("testLog").textContent = "";
-    $("startButton").disabled = false;
-
-    updateStats(0);
-}
-
-// ==============================
-// TronLink 钱包模块
-// ==============================
 
 function getTronWeb() {
-
-    return window.tronLink?.tronWeb ||
-           window.tronWeb ||
-           null;
+    return window.tronLink?.tronWeb || window.tronWeb;
 }
 
-function isNile(tronWeb) {
+function checkMainnet(tronWeb) {
+
+    const host = tronWeb?.fullNode?.host || "";
 
     try {
+        const hostname = new URL(host).hostname;
 
-        const host = new URL(
-            tronWeb.fullNode.host
-        ).hostname.toLowerCase();
+        if (hostname === "api.trongrid.io") {
+            setText("network", "TRON Mainnet");
+            return true;
+        }
 
-        return [
-            "nile.trongrid.io",
-            "api.nileex.io"
-        ].includes(host);
-
-    } catch {
-
-        return false;
-
+    } catch (error) {
+        // 无法识别节点地址
     }
-}
 
-function resetWallet() {
+    setText("network", host || "未知网络");
 
-    walletAddress = "";
-
-    $("walletStatus").textContent = "尚未连接";
-    $("address").textContent = "尚未获取钱包地址";
-    $("network").textContent = "未知";
-    $("trx").textContent = "--";
-    $("usdt").textContent = "--";
+    return false;
 }
 
 async function connectWallet() {
 
-    resetWallet();
+    resetBalance();
 
     try {
 
-        if (!window.tronLink) {
-
+        if (!window.tronLink && !window.tronWeb) {
             throw new Error(
                 "未检测到 TronLink，请安装并解锁钱包"
             );
         }
 
-        const result = await window.tronLink.request({
-            method: "tron_requestAccounts"
-        });
+        if (window.tronLink?.request) {
 
-        if (result && result.code &&
-            result.code !== 200) {
+            await window.tronLink.request({
+                method: "tron_requestAccounts"
+            });
 
-            throw new Error("钱包授权未完成");
         }
 
         const tronWeb = getTronWeb();
 
-        if (!tronWeb ||
-            !tronWeb.defaultAddress?.base58) {
-
-            throw new Error("无法获取授权钱包地址");
+        if (!tronWeb) {
+            throw new Error("TronWeb 尚未准备就绪");
         }
 
-        if (!isNile(tronWeb)) {
+        walletAddress =
+            tronWeb.defaultAddress?.base58 || "";
 
-            $("network").textContent = "非支持的 Nile 节点";
+        if (!walletAddress ||
+            !tronWeb.isAddress(walletAddress)) {
+
+            walletAddress = "";
 
             throw new Error(
-                "请将 TronLink 切换至 Nile 测试网"
+                "无法获取钱包地址，请解锁并授权网站"
             );
         }
 
-        walletAddress = tronWeb.defaultAddress.base58;
+        setText("address", walletAddress);
 
-        $("walletStatus").textContent = "连接成功";
-        $("network").textContent = "Nile 测试网";
-        $("address").textContent = walletAddress;
+        if (!checkMainnet(tronWeb)) {
 
-        addLog(
-            "walletLog",
-            "钱包连接成功：" + walletAddress,
-            "success"
-        );
+            setText("status", "已授权，等待切换主网");
 
-        await queryBalance();
-
-    } catch (error) {
-
-        addLog("walletLog", error.message, "error");
-
-        $("walletStatus").textContent = "连接失败";
-    }
-}
-
-// ==============================
-// 余额查询
-// ==============================
-
-function formatUnits(raw, decimals) {
-
-    const value = BigInt(raw.toString());
-    const divisor = 10n ** BigInt(decimals);
-
-    const whole = value / divisor;
-
-    const fraction = (value % divisor)
-        .toString()
-        .padStart(decimals, "0")
-        .replace(/0+$/, "");
-
-    return whole.toString() +
-        (fraction ? "." + fraction : "");
-}
-
-async function queryBalance() {
-
-    $("trx").textContent = "--";
-    $("usdt").textContent = "--";
-
-    try {
-
-        const tronWeb = getTronWeb();
-
-        if (!tronWeb ||
-            !walletAddress ||
-            !tronWeb.defaultAddress?.base58) {
-
-            throw new Error("请先连接 TronLink");
-        }
-
-        if (!isNile(tronWeb)) {
-
-            resetWallet();
-
-            throw new Error("当前网络不是支持的 Nile 节点");
-        }
-
-        if (tronWeb.defaultAddress.base58 !== walletAddress) {
-
-            resetWallet();
-
-            throw new Error("钱包地址已改变，请重新连接");
-        }
-
-        const currentAddress = walletAddress;
-
-        addLog("walletLog", "正在查询 TRX 余额...");
-
-        const balance = await tronWeb.trx.getBalance(
-            currentAddress
-        );
-
-        if (!isNile(getTronWeb()) ||
-            getTronWeb()?.defaultAddress?.base58 !==
-            currentAddress ||
-            walletAddress !== currentAddress) {
-
-            throw new Error("查询期间钱包或网络已改变");
-        }
-
-        const trx = formatUnits(balance, 6);
-
-        $("trx").textContent = trx;
-
-        addLog(
-            "walletLog",
-            "TRX 余额：" + trx,
-            "success"
-        );
-
-        const tokenAddress =
-            $("tokenAddress").value.trim();
-
-        if (!tokenAddress) {
-
-            addLog(
-                "walletLog",
-                "未填写测试代币合约，跳过 USDT 查询"
-            );
+            log("请在 TronLink 中选择 TRON 主网");
 
             return;
         }
 
-        if (!tronWeb.isAddress(tokenAddress)) {
+        setText("status", "连接成功");
 
-            throw new Error("测试代币合约地址格式错误");
-        }
+        log("钱包连接成功");
 
-        const contract = await tronWeb
-            .contract()
-            .at(tokenAddress);
+        await getBalance();
 
-        const decimals = Number(
-            (await contract.decimals().call()).toString()
-        );
+    } catch (error) {
 
-        if (!Number.isInteger(decimals) ||
-            decimals < 0 || decimals > 36) {
+        walletAddress = "";
 
-            throw new Error("代币精度异常");
-        }
+        setText("status", "连接失败");
+        setText("address", "尚未获取");
 
-        const rawBalance = await contract
-            .balanceOf(currentAddress)
-            .call();
+        log(error.message);
 
-        if (!isNile(getTronWeb()) ||
-            getTronWeb()?.defaultAddress?.base58 !==
-            currentAddress ||
-            walletAddress !== currentAddress) {
+    }
 
-            throw new Error("查询期间钱包或网络已改变");
-        }
+}
 
-        const tokenBalance =
-            formatUnits(rawBalance, decimals);
+async function getBalance() {
 
-        $("usdt").textContent = tokenBalance;
+    resetBalance();
 
-        addLog(
-            "walletLog",
-            "指定测试代币余额：" + tokenBalance,
-            "success"
+    const tronWeb = getTronWeb();
+
+    if (!tronWeb) {
+        log("请先连接 TronLink");
+        return;
+    }
+
+    const address =
+        tronWeb.defaultAddress?.base58 || "";
+
+    if (!address || !tronWeb.isAddress(address)) {
+
+        walletAddress = "";
+
+        setText("address", "尚未获取");
+        setText("status", "尚未连接");
+
+        log("请先授权钱包");
+
+        return;
+    }
+
+    walletAddress = address;
+
+    setText("address", address);
+
+    if (!checkMainnet(tronWeb)) {
+
+        setText("status", "已授权，等待切换主网");
+
+        log("当前不是已识别的 TRON 主网节点");
+
+        return;
+    }
+
+    setText("status", "连接成功");
+
+    log("正在查询钱包余额...");
+
+    const errors = [];
+
+    try {
+
+        const trxBalance =
+            await tronWeb.trx.getBalance(address);
+
+        setText(
+            "trx",
+            (Number(trxBalance) / 1000000)
+                .toFixed(6)
         );
 
     } catch (error) {
 
-        addLog(
-            "walletLog",
-            "查询失败：" + error.message,
-            "error"
-        );
+        setText("trx", "查询失败");
+
+        errors.push("TRX：" + error.message);
+
     }
+
+    try {
+
+        const contract = await tronWeb.contract().at(
+            USDT_CONTRACT
+        );
+
+        const balance = await contract
+            .balanceOf(address)
+            .call();
+
+        const raw = BigInt(balance.toString());
+
+        const whole = raw / 1000000n;
+
+        const fraction = (raw % 1000000n)
+            .toString()
+            .padStart(6, "0");
+
+        setText("usdt", whole + "." + fraction);
+
+    } catch (error) {
+
+        setText("usdt", "查询失败");
+
+        errors.push("USDT：" + error.message);
+
+    }
+
+    log(
+        errors.length
+            ? errors.join("\n")
+            : "TRX 和 USDT 余额查询完成"
+    );
+
 }
 
 async function copyAddress() {
 
     if (!walletAddress) {
-
-        alert("请先连接钱包");
+        log("请先连接钱包");
         return;
     }
 
     try {
 
-        await navigator.clipboard.writeText(walletAddress);
+        await navigator.clipboard.writeText(
+            walletAddress
+        );
 
-        alert("钱包地址已复制");
+        log("钱包地址已复制");
 
-    } catch {
+    } catch (error) {
 
-        alert("复制失败，请手动复制地址");
+        log("复制失败，请手动复制钱包地址");
+
     }
+
 }
 
 function openExplorer() {
 
     if (!walletAddress) {
-
-        alert("请先连接钱包");
+        log("请先连接钱包");
         return;
     }
 
     window.open(
-        "https://nile.tronscan.org/#/address/" +
-        encodeURIComponent(walletAddress),
+        "https://tronscan.org/#/address/"
+        + encodeURIComponent(walletAddress),
         "_blank",
         "noopener,noreferrer"
     );
+
 }
 
-window.addEventListener("message", event => {
+window.addEventListener("message", function(event) {
 
     if (event.source !== window) return;
 
@@ -821,16 +441,22 @@ window.addEventListener("message", event => {
         "accountsChanged",
         "setAccount",
         "setNode",
+        "chainChanged",
         "disconnect"
     ].includes(action)) {
 
-        resetWallet();
+        walletAddress = "";
 
-        addLog(
-            "walletLog",
-            "钱包账户或网络发生变化，请重新连接"
-        );
+        resetBalance();
+
+        setText("address", "请重新连接");
+        setText("network", "等待识别");
+        setText("status", "钱包状态已变更");
+
+        log("钱包或网络已切换，请重新连接");
+
     }
+
 });
 
 </script>
