@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>单词批量随机生成工具</title>
+<title>单词生成与 BIP39 测试工具</title>
 
 <style>
 * {
@@ -20,7 +20,7 @@ body {
 }
 
 .container {
-    max-width: 950px;
+    max-width: 1000px;
     margin: auto;
 }
 
@@ -83,7 +83,7 @@ button {
     min-width: 100px;
     border: none;
     border-radius: 8px;
-    padding: 13px;
+    padding: 14px;
     color: white;
     background: #2563eb;
     cursor: pointer;
@@ -93,6 +93,11 @@ button {
 
 button:hover {
     filter: brightness(1.15);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
 }
 
 .green {
@@ -129,9 +134,10 @@ button:hover {
 
 .stat strong {
     display: block;
-    font-size: 24px;
+    font-size: 23px;
     color: #38bdf8;
     margin-top: 8px;
+    overflow-wrap: anywhere;
 }
 
 .success {
@@ -161,6 +167,14 @@ button:hover {
     margin-top: 15px;
     white-space: pre-wrap;
     line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.notice {
+    color: #fbbf24;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 12px;
 }
 
 #output {
@@ -175,6 +189,7 @@ footer {
 }
 
 @media(max-width: 480px) {
+
     body {
         padding: 12px;
     }
@@ -186,6 +201,10 @@ footer {
     h1 {
         font-size: 22px;
     }
+
+    .stat strong {
+        font-size: 19px;
+    }
 }
 </style>
 </head>
@@ -194,9 +213,11 @@ footer {
 
 <div class="container">
 
-<h1>单词批量随机生成工具</h1>
+<h1>单词生成与 BIP39 测试工具</h1>
 
-<!-- 01 导入词库 -->
+<!-- =========================
+     01 导入词库
+========================== -->
 
 <div class="panel">
 
@@ -244,7 +265,9 @@ footer {
 
 </div>
 
-<!-- 02 批量随机生成 -->
+<!-- =========================
+     02 批量随机生成
+========================== -->
 
 <div class="panel">
 
@@ -286,7 +309,7 @@ footer {
             id="autoCheck"
             checked>
 
-        生成完成后自动检测
+        生成完成后自动格式检测
 
     </label>
 
@@ -351,7 +374,9 @@ footer {
 
 </div>
 
-<!-- 03 格式检测 -->
+<!-- =========================
+     03 自动格式检测
+========================== -->
 
 <div class="panel" id="testPanel">
 
@@ -416,8 +441,101 @@ footer {
 
 </div>
 
+<!-- =========================
+     04 BIP39 独立测试
+========================== -->
+
+<div class="panel">
+
+    <h2>04 / BIP39 有效性测试</h2>
+
+    <label>选择公开测试向量</label>
+
+    <select id="vectorType">
+
+        <option value="valid">
+            有效测试向量
+        </option>
+
+        <option value="checksum">
+            错误校验和测试向量
+        </option>
+
+        <option value="word">
+            错误词库测试向量
+        </option>
+
+        <option value="length">
+            错误单词数量测试向量
+        </option>
+
+    </select>
+
+    <label>BIP39 公开测试短语</label>
+
+    <textarea id="mnemonic"
+        rows="4"
+        readonly
+        spellcheck="false"
+        placeholder="请选择并加载公开测试向量"></textarea>
+
+    <div class="buttons">
+
+        <button onclick="loadVector()">
+            加载测试向量
+        </button>
+
+        <button class="green"
+            id="validateButton"
+            onclick="validateBIP39()">
+            开始 BIP39 校验
+        </button>
+
+        <button class="red"
+            onclick="clearBIP39()">
+            清空检测
+        </button>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <span>单词数量</span>
+            <strong id="bipCount">--</strong>
+        </div>
+
+        <div class="stat">
+            <span>官方词库匹配</span>
+            <strong id="bipWords">--</strong>
+        </div>
+
+        <div class="stat">
+            <span>SHA-256 校验和</span>
+            <strong id="bipChecksum">--</strong>
+        </div>
+
+        <div class="stat">
+            <span>BIP39 检测结果</span>
+            <strong id="bipResult">--</strong>
+        </div>
+
+    </div>
+
+    <div class="result" id="bipStatus">
+        等待 BIP39 校验...
+    </div>
+
+    <div class="notice">
+        本模块使用公开测试向量验证 BIP39 标准，
+        与随机生成模块相互独立。
+        请勿在网页中输入真实资产钱包助记词。
+    </div>
+
+</div>
+
 <footer>
-    RANDOM WORD GENERATOR
+    RANDOM WORD GENERATOR · BIP39 TEST LAB
 </footer>
 
 </div>
@@ -426,8 +544,27 @@ footer {
 
 const $ = id => document.getElementById(id);
 
+let bipVersion = 0;
+
 // ==========================
-// 词库管理
+// 公共工具
+// ==========================
+
+function validInteger(value, min, max) {
+
+    return Number.isInteger(value) &&
+           value >= min &&
+           value <= max;
+}
+
+function setResult(id, value, type = "") {
+
+    $(id).textContent = value;
+    $(id).className = type;
+}
+
+// ==========================
+// 01 词库管理
 // ==========================
 
 function rawLibrary() {
@@ -470,7 +607,8 @@ $("fileInput").addEventListener(
 
         try {
 
-            $("library").value = await file.text();
+            $("library").value =
+                await file.text();
 
             updateLibrary();
 
@@ -498,23 +636,24 @@ function loadDemo() {
 function clearLibrary() {
 
     $("library").value = "";
-
     $("fileInput").value = "";
 
     updateLibrary();
 }
 
 // ==========================
-// 批量随机生成
+// 02 批量随机生成
 // ==========================
 
 function generate() {
 
     const library = getLibrary();
 
-    const size = Number($("groupSize").value);
+    const size =
+        Number($("groupSize").value);
 
-    const count = Number($("groupCount").value);
+    const count =
+        Number($("groupCount").value);
 
     const allowRepeat =
         $("repeat").value === "yes";
@@ -525,21 +664,13 @@ function generate() {
         return;
     }
 
-    if (
-        !Number.isInteger(size) ||
-        size < 1 ||
-        size > 100
-    ) {
+    if (!validInteger(size, 1, 100)) {
 
         alert("每组数量必须为1至100");
         return;
     }
 
-    if (
-        !Number.isInteger(count) ||
-        count < 1 ||
-        count > 10000
-    ) {
+    if (!validInteger(count, 1, 10000)) {
 
         alert("生成组数必须为1至10000");
         return;
@@ -552,7 +683,6 @@ function generate() {
     }
 
     const result = [];
-
     const unique = new Set();
 
     let repeatedGroups = 0;
@@ -591,7 +721,7 @@ function generate() {
 
         unique.add(line);
 
-        // 只输出单词，不添加编号或前缀
+        // 不添加任何编号和前缀
 
         result.push(line);
     }
@@ -617,7 +747,7 @@ function generate() {
 }
 
 // ==========================
-// 复制结果
+// 复制生成结果
 // ==========================
 
 async function copyResult() {
@@ -668,13 +798,11 @@ function exportResult() {
     const a = document.createElement("a");
 
     a.href = url;
-
     a.download = "random-words.txt";
 
     document.body.appendChild(a);
 
     a.click();
-
     a.remove();
 
     setTimeout(() => {
@@ -733,12 +861,13 @@ function importResults(scroll = true) {
 }
 
 // ==========================
-// 自动格式检测
+// 03 自动格式检测
 // ==========================
 
 function batchCheck() {
 
-    const text = $("batchInput").value.trim();
+    const text =
+        $("batchInput").value.trim();
 
     const expected =
         Number($("expectedSize").value);
@@ -749,11 +878,7 @@ function batchCheck() {
         return;
     }
 
-    if (
-        !Number.isInteger(expected) ||
-        expected < 1 ||
-        expected > 100
-    ) {
+    if (!validInteger(expected, 1, 100)) {
 
         alert("检测数量设置错误");
         return;
@@ -814,7 +939,7 @@ function batchCheck() {
         duplicate;
 
     $("batchStatus").textContent = [
-        "检测完成",
+        "格式检测完成",
         "总组数：" + groups.length,
         "数量正确：" + correct,
         "数量错误：" + incorrect,
@@ -822,10 +947,6 @@ function batchCheck() {
         "整组重复：" + duplicate
     ].join("\n");
 }
-
-// ==========================
-// 清空检测
-// ==========================
 
 function clearBatch() {
 
@@ -843,6 +964,219 @@ function clearBatch() {
 
     $("batchStatus").textContent =
         "等待检测...";
+}
+
+// ==========================
+// 04 BIP39 公开测试向量
+// ==========================
+
+const vectors = {
+
+    valid:
+        Array(11).fill("abandon").join(" ")
+        + " about",
+
+    checksum:
+        Array(12).fill("abandon").join(" "),
+
+    word:
+        Array(11).fill("abandon").join(" ")
+        + " invalidword",
+
+    length:
+        Array(10).fill("abandon").join(" ")
+};
+
+function resetBIPStats() {
+
+    [
+        "bipCount",
+        "bipWords",
+        "bipChecksum",
+        "bipResult"
+    ].forEach(id => {
+
+        setResult(id, "--");
+    });
+}
+
+function loadVector() {
+
+    bipVersion++;
+
+    resetBIPStats();
+
+    const type = $("vectorType").value;
+
+    $("mnemonic").value = vectors[type];
+
+    $("bipStatus").className = "result";
+
+    $("bipStatus").textContent =
+        "已加载公开测试向量";
+}
+
+$("vectorType").addEventListener(
+    "change",
+    loadVector
+);
+
+// ==========================
+// BIP39 标准校验
+// ==========================
+
+async function validateBIP39() {
+
+    const version = ++bipVersion;
+
+    const phrase = $("mnemonic").value
+        .normalize("NFKD")
+        .trim();
+
+    if (!Object.values(vectors).includes(phrase)) {
+
+        alert("请先加载公开测试向量");
+        return;
+    }
+
+    resetBIPStats();
+
+    $("validateButton").disabled = true;
+
+    $("bipStatus").className = "result";
+
+    $("bipStatus").textContent =
+        "正在加载 BIP39 校验模块...";
+
+    try {
+
+        const { validateMnemonic } =
+            await import(
+                "https://cdn.jsdelivr.net/npm/@scure/bip39@1.5.4/+esm"
+            );
+
+        const { wordlist } =
+            await import(
+                "https://cdn.jsdelivr.net/npm/@scure/bip39@1.5.4/wordlists/english.js/+esm"
+            );
+
+        if (version !== bipVersion) return;
+
+        const words = phrase
+            .split(/\s+/)
+            .filter(Boolean);
+
+        const dictionary = new Set(wordlist);
+
+        const matched = words.filter(
+            word => dictionary.has(word)
+        ).length;
+
+        const lengthValid =
+            [12, 15, 18, 21, 24]
+            .includes(words.length);
+
+        const wordsValid =
+            matched === words.length;
+
+        setResult(
+            "bipCount",
+            words.length,
+            lengthValid ? "success" : "error"
+        );
+
+        setResult(
+            "bipWords",
+            matched + "/" + words.length,
+            wordsValid ? "success" : "error"
+        );
+
+        const valid =
+            lengthValid &&
+            wordsValid &&
+            validateMnemonic(phrase, wordlist);
+
+        if (!lengthValid || !wordsValid) {
+
+            setResult(
+                "bipChecksum",
+                "未校验"
+            );
+
+        } else {
+
+            setResult(
+                "bipChecksum",
+                valid ? "通过" : "失败",
+                valid ? "success" : "error"
+            );
+        }
+
+        setResult(
+            "bipResult",
+            valid ? "有效" : "无效",
+            valid ? "success" : "error"
+        );
+
+        $("bipStatus").className =
+            valid
+            ? "result success"
+            : "result error";
+
+        if (valid) {
+
+            $("bipStatus").textContent =
+                "BIP39 校验通过：单词数量、官方词库及校验和均符合标准。";
+
+        } else if (!lengthValid) {
+
+            $("bipStatus").textContent =
+                "BIP39 校验失败：单词数量不符合标准。";
+
+        } else if (!wordsValid) {
+
+            $("bipStatus").textContent =
+                "BIP39 校验失败：存在不属于官方词库的单词。";
+
+        } else {
+
+            $("bipStatus").textContent =
+                "BIP39 校验失败：SHA-256 校验和错误。";
+        }
+
+    } catch (error) {
+
+        if (version !== bipVersion) return;
+
+        $("bipStatus").className =
+            "result error";
+
+        $("bipStatus").textContent =
+            "校验模块加载失败，请检查网络连接：" +
+            error.message;
+
+    } finally {
+
+        $("validateButton").disabled = false;
+    }
+}
+
+// ==========================
+// 清空 BIP39 检测
+// ==========================
+
+function clearBIP39() {
+
+    bipVersion++;
+
+    $("mnemonic").value = "";
+
+    resetBIPStats();
+
+    $("bipStatus").className = "result";
+
+    $("bipStatus").textContent =
+        "等待 BIP39 校验...";
 }
 
 </script>
