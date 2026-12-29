@@ -11,35 +11,44 @@
     box-sizing: border-box;
 }
 
+:root {
+    --bg: #080e19;
+    --panel: #111b2d;
+    --border: #26354b;
+    --blue: #38bdf8;
+    --green: #22c55e;
+    --muted: #94a3b8;
+}
+
 body {
     margin: 0;
     padding: 20px;
-    background: #080e19;
+    background: var(--bg);
     color: #ffffff;
     font-family: Arial, sans-serif;
 }
 
 .container {
-    max-width: 850px;
+    max-width: 900px;
     margin: auto;
 }
 
 h1 {
     text-align: center;
-    font-size: 26px;
-    color: #38bdf8;
+    color: var(--blue);
+    font-size: 28px;
 }
 
 .subtitle {
     text-align: center;
-    color: #94a3b8;
+    color: var(--muted);
     font-size: 13px;
     margin-bottom: 25px;
 }
 
 .panel {
-    background: #111b2d;
-    border: 1px solid #26354b;
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 16px;
     padding: 20px;
     margin-bottom: 18px;
@@ -47,24 +56,35 @@ h1 {
 
 h2 {
     font-size: 18px;
-    margin-top: 0;
+    margin: 0 0 18px;
 }
 
 label {
     display: block;
-    color: #94a3b8;
+    color: var(--muted);
     font-size: 14px;
-    margin: 12px 0 8px;
+    margin: 14px 0 8px;
 }
 
-input, select {
+input, select, textarea {
     width: 100%;
     padding: 13px;
-    background: #080e19;
+    background: var(--bg);
     color: white;
     border: 1px solid #334155;
     border-radius: 8px;
-    font-size: 16px;
+    font-size: 15px;
+    outline: none;
+}
+
+textarea {
+    resize: vertical;
+    line-height: 1.8;
+    font-family: monospace;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: var(--blue);
 }
 
 .buttons {
@@ -76,7 +96,7 @@ input, select {
 
 button {
     flex: 1;
-    min-width: 100px;
+    min-width: 110px;
     padding: 13px;
     border: none;
     border-radius: 8px;
@@ -87,7 +107,7 @@ button {
 }
 
 button:hover {
-    filter: brightness(1.12);
+    filter: brightness(1.15);
 }
 
 button:disabled {
@@ -119,33 +139,33 @@ button:disabled {
 }
 
 .stat {
-    padding: 16px 8px;
-    background: #080e19;
+    background: var(--bg);
+    padding: 18px 8px;
     border-radius: 10px;
     text-align: center;
 }
 
 .stat span {
     display: block;
+    color: var(--muted);
     font-size: 12px;
-    color: #94a3b8;
 }
 
 .stat strong {
     display: block;
+    color: var(--blue);
     font-size: 24px;
-    margin-top: 8px;
-    color: #38bdf8;
+    margin-top: 10px;
     overflow-wrap: anywhere;
 }
 
 .balance strong {
-    color: #22c55e;
+    color: var(--green);
 }
 
 .progress {
     height: 8px;
-    background: #26354b;
+    background: var(--border);
     border-radius: 10px;
     overflow: hidden;
     margin-top: 18px;
@@ -154,21 +174,22 @@ button:disabled {
 .progress-bar {
     width: 0%;
     height: 100%;
-    background: #22c55e;
+    background: var(--green);
     transition: width 0.1s;
 }
 
 .log {
     height: 180px;
     overflow: auto;
-    background: #080e19;
+    background: var(--bg);
     border-radius: 8px;
     padding: 12px;
     margin-top: 15px;
     font-family: monospace;
     font-size: 12px;
     line-height: 1.8;
-    color: #94a3b8;
+    color: var(--muted);
+    overflow-wrap: anywhere;
 }
 
 .success {
@@ -180,13 +201,12 @@ button:disabled {
 }
 
 .address {
+    background: var(--bg);
     padding: 14px;
-    background: #080e19;
     border-radius: 8px;
     overflow-wrap: anywhere;
     font-size: 13px;
-    color: #38bdf8;
-    margin-top: 12px;
+    color: var(--blue);
 }
 
 .notice {
@@ -196,10 +216,15 @@ button:disabled {
     margin-top: 15px;
 }
 
+#generatedWords {
+    color: var(--blue);
+}
+
 footer {
     text-align: center;
-    font-size: 12px;
     color: #64748b;
+    font-size: 12px;
+    padding: 15px;
 }
 
 @media (max-width: 480px) {
@@ -214,6 +239,10 @@ footer {
     h1 {
         font-size: 22px;
     }
+
+    .stat strong {
+        font-size: 20px;
+    }
 }
 </style>
 </head>
@@ -225,12 +254,12 @@ footer {
 <h1>TRON 钱包安全实验室</h1>
 
 <div class="subtitle">
-    随机碰撞模拟 · TronLink · TRON Mainnet
+    碰撞模拟 · 单词测试 · 批量生成 · TRON Mainnet
 </div>
 
-<!-- =========================
-     随机碰撞模拟模块
-========================== -->
+<!-- ==============================
+     01 随机碰撞模拟
+============================== -->
 
 <div class="panel">
 
@@ -239,40 +268,27 @@ footer {
     <label>随机空间</label>
 
     <select id="bits">
-        <option value="8">8 位测试空间</option>
-        <option value="16" selected>16 位测试空间</option>
-        <option value="24">24 位测试空间</option>
-        <option value="32">32 位测试空间</option>
+        <option value="8">8 位随机空间</option>
+        <option value="16" selected>16 位随机空间</option>
+        <option value="24">24 位随机空间</option>
+        <option value="32">32 位随机空间</option>
         <option value="128">128 位随机空间</option>
     </select>
 
     <label>测试次数</label>
 
-    <input
-        type="number"
-        id="amount"
-        value="10000"
-        min="1"
-        max="1000000"
-    >
+    <input type="number" id="amount"
+        value="10000" min="1" max="1000000">
 
     <div class="buttons">
-
         <button class="green" id="startButton"
-            onclick="startTest()">
-            开始测试
-        </button>
+            onclick="startTest()">开始测试</button>
 
         <button class="red"
-            onclick="stopTest()">
-            停止测试
-        </button>
+            onclick="stopTest()">停止测试</button>
 
         <button class="gray"
-            onclick="clearTest()">
-            清空记录
-        </button>
-
+            onclick="clearTest()">清空记录</button>
     </div>
 
     <div class="stats">
@@ -293,8 +309,18 @@ footer {
         </div>
 
         <div class="stat">
-            <span>实际重复比例</span>
+            <span>重复比例</span>
             <strong id="rate">0%</strong>
+        </div>
+
+        <div class="stat">
+            <span>运行时间</span>
+            <strong id="runtime">0s</strong>
+        </div>
+
+        <div class="stat">
+            <span>测试速度</span>
+            <strong id="speed">0/s</strong>
         </div>
 
     </div>
@@ -308,15 +334,15 @@ footer {
     </div>
 
     <div class="notice">
-        随机碰撞实验仅生成模拟随机值，
-        不生成真实钱包助记词或私钥。
+        本模块仅进行随机数碰撞模拟，
+        不生成钱包私钥或恢复短语。
     </div>
 
 </div>
 
-<!-- =========================
-     TronLink 主网查询模块
-========================== -->
+<!-- ==============================
+     02 TronLink 主网钱包
+============================== -->
 
 <div class="panel">
 
@@ -337,25 +363,15 @@ footer {
     </div>
 
     <label>连接状态</label>
-
-    <div id="walletStatus">
-        尚未连接
-    </div>
+    <div id="walletStatus">尚未连接</div>
 
     <label>当前网络</label>
-
-    <div id="network">
-        尚未检测
-    </div>
+    <div id="network">尚未检测</div>
 
     <label>当前节点</label>
-
-    <div class="address" id="node">
-        尚未检测
-    </div>
+    <div class="address" id="node">尚未检测</div>
 
     <label>钱包地址</label>
-
     <div class="address" id="address">
         尚未获取钱包地址
     </div>
@@ -390,10 +406,8 @@ footer {
 
     <label>自定义 TRC20 代币合约地址（选填）</label>
 
-    <input
-        id="tokenAddress"
-        placeholder="留空则只查询 TRX 和 USDT"
-    >
+    <input id="tokenAddress"
+        placeholder="留空则只查询 TRX 和 USDT">
 
     <div class="stats">
 
@@ -414,8 +428,211 @@ footer {
     </div>
 
     <div class="notice">
-        当前使用 TRON 主网默认节点。
-        余额查询不需要转账授权、助记词或私钥。
+        仅查询当前授权钱包的主网余额，
+        不请求转账、私钥或助记词。
+    </div>
+
+</div>
+
+<!-- ==============================
+     03 单词输入测试
+============================== -->
+
+<div class="panel">
+
+    <h2>03 / 单词输入测试</h2>
+
+    <label>输入测试单词，每行一组</label>
+
+    <textarea id="wordInput" rows="8"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder="每行输入12个普通测试单词，允许重复"></textarea>
+
+    <label>每组要求的单词数量</label>
+
+    <input type="number" id="checkSize"
+        value="12" min="1" max="100">
+
+    <div class="buttons">
+
+        <button class="green"
+            onclick="checkWords()">
+            开始检测
+        </button>
+
+        <button class="gray"
+            onclick="clearWords()">
+            清空内容
+        </button>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <span>总组数</span>
+            <strong id="wordTotal">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>数量正确</span>
+            <strong id="wordValid">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>数量错误</span>
+            <strong id="wordInvalid">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>整组重复</span>
+            <strong id="wordDuplicate">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>包含重复单词的组数</span>
+            <strong id="repeatGroups">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>重复单词总数</span>
+            <strong id="repeatWords">0</strong>
+        </div>
+
+    </div>
+
+    <div class="log" id="wordLog">
+        等待检测...
+    </div>
+
+    <div class="notice">
+        允许单组出现重复单词。
+        仅检测普通单词数量及重复情况，
+        请勿输入真实钱包恢复短语。
+    </div>
+
+</div>
+
+<!-- ==============================
+     04 单词批量随机生成
+============================== -->
+
+<div class="panel">
+
+    <h2>04 / 单词批量随机生成</h2>
+
+    <label>自定义测试词库</label>
+
+    <textarea id="wordLibrary" rows="8"
+        spellcheck="false"
+        placeholder="输入普通测试单词，支持空格、逗号和换行分隔"></textarea>
+
+    <div class="buttons">
+
+        <button class="blue"
+            onclick="loadDemoLibrary()">
+            加载示例词库
+        </button>
+
+        <button class="gray"
+            onclick="clearLibrary()">
+            清空词库
+        </button>
+
+    </div>
+
+    <label>每组单词数量</label>
+
+    <input type="number" id="wordsPerGroup"
+        value="12" min="1" max="100">
+
+    <label>生成组数</label>
+
+    <input type="number" id="generateCount"
+        value="100" min="1" max="10000">
+
+    <label>组内重复规则</label>
+
+    <select id="repeatRule">
+
+        <option value="yes" selected>
+            允许单词重复
+        </option>
+
+        <option value="no">
+            不允许单词重复
+        </option>
+
+    </select>
+
+    <div class="buttons">
+
+        <button class="green"
+            onclick="generateWords()">
+            批量生成
+        </button>
+
+        <button class="blue"
+            onclick="copyGenerated()">
+            复制结果
+        </button>
+
+        <button class="gray"
+            onclick="exportGenerated()">
+            导出 TXT
+        </button>
+
+        <button class="red"
+            onclick="clearGenerated()">
+            清空结果
+        </button>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <span>词库数量</span>
+            <strong id="libraryCount">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>已生成组数</span>
+            <strong id="generatedCount">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>唯一组合</span>
+            <strong id="generatedUnique">0</strong>
+        </div>
+
+        <div class="stat">
+            <span>重复组合</span>
+            <strong id="generatedDuplicate">0</strong>
+        </div>
+
+    </div>
+
+    <label>生成结果</label>
+
+    <textarea id="generatedWords" rows="12"
+        readonly
+        placeholder="随机测试单词将在这里显示"></textarea>
+
+    <div class="buttons">
+
+        <button class="blue"
+            onclick="sendToWordTest()">
+            将结果送入单词检测
+        </button>
+
+    </div>
+
+    <div class="notice">
+        本模块用于普通单词随机抽样。
+        生成结果带有 TEST 标识，
+        不用于钱包恢复或主网钱包余额筛选。
     </div>
 
 </div>
@@ -434,13 +651,11 @@ footer {
 
 const $ = id => document.getElementById(id);
 
-// TRON 主网官方 USDT 合约
 const USDT_CONTRACT =
     "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 
 let running = false;
 let runId = 0;
-
 let tested = 0;
 let collisions = 0;
 let seen = new Set();
@@ -449,8 +664,10 @@ let walletAddress = "";
 let walletBusy = false;
 let walletVersion = 0;
 
+let generatedGroups = [];
+
 // =================================
-// 日志系统
+// 公共工具
 // =================================
 
 function addLog(id, message, type = "") {
@@ -461,20 +678,66 @@ function addLog(id, message, type = "") {
     line.className = type;
 
     line.textContent =
-        "[" + new Date().toLocaleTimeString() + "] "
-        + message;
+        "[" + new Date().toLocaleTimeString() +
+        "] " + message;
 
     box.appendChild(line);
 
-    while (box.children.length > 150) {
+    while (box.children.length > 300) {
         box.removeChild(box.firstChild);
     }
 
     box.scrollTop = box.scrollHeight;
 }
 
+function sleep(ms) {
+
+    return new Promise(resolve =>
+        setTimeout(resolve, ms)
+    );
+}
+
+async function copyText(text) {
+
+    if (!text) {
+        alert("没有可复制的内容");
+        return;
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(text);
+        alert("复制成功");
+
+    } catch {
+
+        const area = document.createElement("textarea");
+
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+
+        let success = false;
+
+        try {
+            success = document.execCommand("copy");
+        } catch {}
+
+        area.remove();
+
+        alert(success ? "复制成功" : "请手动复制");
+    }
+}
+
+function validInteger(value, min, max) {
+
+    return Number.isInteger(value) &&
+           value >= min &&
+           value <= max;
+}
+
 // =================================
-// 随机碰撞模拟
+// 01 随机碰撞模拟
 // =================================
 
 function randomValue(bits) {
@@ -484,13 +747,11 @@ function randomValue(bits) {
     crypto.getRandomValues(bytes);
 
     return Array.from(bytes)
-        .map(value =>
-            value.toString(16).padStart(2, "0")
-        )
+        .map(v => v.toString(16).padStart(2, "0"))
         .join("");
 }
 
-function updateStats(total) {
+function updateStats(total, seconds = 0) {
 
     $("tested").textContent =
         tested.toLocaleString();
@@ -505,9 +766,24 @@ function updateStats(total) {
         ? (collisions / tested * 100).toFixed(4) + "%"
         : "0%";
 
+    $("runtime").textContent =
+        seconds.toFixed(2) + "s";
+
+    $("speed").textContent = seconds > 0
+        ? Math.round(tested / seconds)
+            .toLocaleString() + "/s"
+        : "0/s";
+
     $("progress").style.width = total
         ? Math.min(100, tested / total * 100) + "%"
         : "0%";
+}
+
+function setTestBusy(value) {
+
+    $("startButton").disabled = value;
+    $("bits").disabled = value;
+    $("amount").disabled = value;
 }
 
 async function startTest() {
@@ -522,11 +798,7 @@ async function startTest() {
         return;
     }
 
-    if (
-        !Number.isInteger(total) ||
-        total < 1 ||
-        total > 1000000
-    ) {
+    if (!validInteger(total, 1, 1000000)) {
         alert("请输入1至1000000之间的整数");
         return;
     }
@@ -537,15 +809,13 @@ async function startTest() {
 
     running = true;
 
-    $("startButton").disabled = true;
-    $("bits").disabled = true;
-    $("amount").disabled = true;
+    setTestBusy(true);
 
     const startTime = performance.now();
 
     addLog(
         "testLog",
-        "开始 " + bits + " 位随机碰撞实验"
+        "开始 " + bits + " 位随机碰撞模拟"
     );
 
     try {
@@ -556,8 +826,9 @@ async function startTest() {
             tested < total
         ) {
 
-            const batch =
-                Math.min(500, total - tested);
+            const batch = Math.min(
+                500, total - tested
+            );
 
             for (let i = 0; i < batch; i++) {
 
@@ -585,32 +856,27 @@ async function startTest() {
                 }
             }
 
-            updateStats(total);
+            const seconds =
+                (performance.now() - startTime) / 1000;
 
-            await new Promise(resolve =>
-                setTimeout(resolve, 0)
-            );
+            updateStats(total, seconds);
+
+            await sleep(0);
         }
 
         if (currentRun !== runId) return;
 
-        const seconds =
-            (performance.now() - startTime) / 1000;
-
         addLog(
             "testLog",
-            tested >= total ? "测试完成" : "测试已停止",
+            tested >= total
+                ? "测试完成"
+                : "测试已停止",
             "success"
         );
 
         addLog(
             "testLog",
             "重复次数：" + collisions
-        );
-
-        addLog(
-            "testLog",
-            "运行时间：" + seconds.toFixed(2) + " 秒"
         );
 
     } catch (error) {
@@ -626,16 +892,14 @@ async function startTest() {
         if (currentRun === runId) {
 
             running = false;
-
-            $("startButton").disabled = false;
-            $("bits").disabled = false;
-            $("amount").disabled = false;
+            setTestBusy(false);
 
         }
     }
 }
 
 function stopTest() {
+
     running = false;
 }
 
@@ -651,15 +915,12 @@ function clearTest() {
 
     $("testLog").textContent = "";
 
-    $("startButton").disabled = false;
-    $("bits").disabled = false;
-    $("amount").disabled = false;
-
+    setTestBusy(false);
     updateStats(0);
 }
 
 // =================================
-// TronLink 检测
+// 02 TronLink 主网连接
 // =================================
 
 function getTronWeb() {
@@ -687,7 +948,6 @@ function isMainnet(tronWeb) {
     } catch {
 
         return false;
-
     }
 }
 
@@ -724,27 +984,22 @@ async function waitForWallet() {
         const tronWeb = getTronWeb();
 
         if (tronWeb?.defaultAddress?.base58) {
+
             return tronWeb;
+
         }
 
-        await new Promise(resolve =>
-            setTimeout(resolve, 150)
-        );
+        await sleep(150);
     }
 
     throw new Error("无法获取授权钱包地址");
 }
-
-// =================================
-// 连接 TronLink
-// =================================
 
 async function connectWallet() {
 
     if (walletBusy) return;
 
     resetWallet();
-
     setWalletBusy(true);
 
     try {
@@ -775,15 +1030,13 @@ async function connectWallet() {
 
         const tronWeb = await waitForWallet();
 
-        const node = getNode(tronWeb);
-
         $("node").textContent =
-            node || "未知节点";
+            getNode(tronWeb) || "未知节点";
 
         if (!isMainnet(tronWeb)) {
 
             $("network").textContent =
-                "非支持的主网默认节点";
+                "非支持的主网节点";
 
             throw new Error(
                 "请切换到 TRON Mainnet 默认节点"
@@ -808,11 +1061,6 @@ async function connectWallet() {
             "success"
         );
 
-        addLog(
-            "walletLog",
-            "钱包地址：" + walletAddress
-        );
-
     } catch (error) {
 
         $("walletStatus").textContent = "连接失败";
@@ -827,11 +1075,12 @@ async function connectWallet() {
     } finally {
 
         setWalletBusy(false);
-
     }
 
     if (walletAddress) {
+
         await queryBalance();
+
     }
 }
 
@@ -855,10 +1104,6 @@ function formatUnits(raw, decimals = 6) {
     return whole.toString() +
         (fraction ? "." + fraction : "");
 }
-
-// =================================
-// 钱包状态检查
-// =================================
 
 function checkWallet(address, version) {
 
@@ -894,7 +1139,7 @@ async function queryBalance() {
 
         addLog(
             "walletLog",
-            "请先连接 TronLink 钱包",
+            "请先连接 TronLink",
             "error"
         );
 
@@ -916,12 +1161,8 @@ async function queryBalance() {
         const tronWeb =
             checkWallet(address, version);
 
-        addLog(
-            "walletLog",
-            "正在查询主网余额..."
-        );
+        // 查询 TRX
 
-        // TRX 查询
         try {
 
             const trx =
@@ -949,7 +1190,8 @@ async function queryBalance() {
             );
         }
 
-        // USDT 查询
+        // 查询 USDT
+
         try {
 
             checkWallet(address, version);
@@ -984,7 +1226,7 @@ async function queryBalance() {
             );
         }
 
-        // 自定义 TRC20 代币查询
+        // 查询自定义代币
 
         const tokenAddress =
             $("tokenAddress").value.trim();
@@ -995,9 +1237,7 @@ async function queryBalance() {
 
             if (!tronWeb.isAddress(tokenAddress)) {
 
-                throw new Error(
-                    "自定义代币合约地址格式错误"
-                );
+                throw new Error("代币合约地址错误");
             }
 
             const token = await tronWeb
@@ -1009,11 +1249,7 @@ async function queryBalance() {
                     .toString()
             );
 
-            if (
-                !Number.isInteger(decimals) ||
-                decimals < 0 ||
-                decimals > 36
-            ) {
+            if (!validInteger(decimals, 0, 36)) {
 
                 throw new Error("代币精度异常");
             }
@@ -1060,13 +1296,8 @@ async function queryBalance() {
     } finally {
 
         setWalletBusy(false);
-
     }
 }
-
-// =================================
-// 复制钱包地址
-// =================================
 
 async function copyAddress() {
 
@@ -1080,21 +1311,13 @@ async function copyAddress() {
 
         checkWallet(walletAddress, walletVersion);
 
-        await navigator.clipboard.writeText(
-            walletAddress
-        );
+        await copyText(walletAddress);
 
-        alert("钱包地址已复制");
+    } catch (error) {
 
-    } catch {
-
-        alert("复制失败，请重新连接或手动复制");
+        alert(error.message);
     }
 }
-
-// =================================
-// 打开 TRONSCAN
-// =================================
 
 function openExplorer() {
 
@@ -1115,53 +1338,13 @@ function openExplorer() {
             "noopener,noreferrer"
         );
 
-    } catch {
+    } catch (error) {
 
-        alert("钱包状态已改变，请重新连接");
+        alert(error.message);
     }
 }
 
-// =================================
-// 监听钱包账户及网络变化
-// =================================
-
-window.addEventListener("message", event => {
-
-    if (event.source !== window) return;
-
-    const action = event.data?.message?.action;
-
-    if ([
-        "accountsChanged",
-        "setAccount",
-        "setNode",
-        "disconnect"
-    ].includes(action)) {
-
-        if (!walletAddress) return;
-
-        const tronWeb = getTronWeb();
-
-        if (
-            action === "disconnect" ||
-            !isMainnet(tronWeb) ||
-            tronWeb?.defaultAddress?.base58 !==
-            walletAddress
-        ) {
-
-            resetWallet();
-
-            addLog(
-                "walletLog",
-                "钱包账户或网络发生变化，请重新连接"
-            );
-        }
-    }
-});
-
-// 定期检查已连接钱包的状态
-
-setInterval(() => {
+function detectWalletChange() {
 
     if (!walletAddress) return;
 
@@ -1176,12 +1359,430 @@ setInterval(() => {
 
         addLog(
             "walletLog",
-            "检测到钱包状态变化，请重新连接",
+            "钱包或网络发生变化，请重新连接",
             "error"
         );
     }
+}
 
-}, 1500);
+window.addEventListener("message", event => {
+
+    if (event.source !== window) return;
+
+    const action = event.data?.message?.action;
+
+    if (action === "disconnect" && walletAddress) {
+
+        resetWallet();
+
+        addLog(
+            "walletLog",
+            "钱包已断开连接",
+            "error"
+        );
+
+        return;
+    }
+
+    if ([
+        "accountsChanged",
+        "setAccount",
+        "setNode"
+    ].includes(action)) {
+
+        detectWalletChange();
+    }
+});
+
+setInterval(detectWalletChange, 1500);
+
+// =================================
+// 03 单词输入检测
+// =================================
+
+function normalizeTestLine(line) {
+
+    return line
+        .replace(/^TEST-\d+:\s*/i, "")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+}
+
+function checkWords() {
+
+    const text = $("wordInput").value.trim();
+
+    const expected =
+        Number($("checkSize").value);
+
+    if (!validInteger(expected, 1, 100)) {
+
+        alert("每组数量必须为1至100");
+        return;
+    }
+
+    if (!text) {
+
+        clearWordStats();
+
+        alert("请先输入测试单词");
+        return;
+    }
+
+    $("wordLog").textContent = "";
+
+    const groups = text
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
+
+    let valid = 0;
+    let invalid = 0;
+    let duplicate = 0;
+    let repeatedGroups = 0;
+    let repeatedWords = 0;
+
+    const seenGroups = new Set();
+
+    groups.forEach((line, index) => {
+
+        const words = normalizeTestLine(line);
+
+        const normalizedWords =
+            words.map(word => word.toLowerCase());
+
+        const key =
+            normalizedWords.join(" ");
+
+        const unique =
+            new Set(normalizedWords);
+
+        const repeats =
+            words.length - unique.size;
+
+        repeatedWords += repeats;
+
+        if (repeats > 0) {
+
+            repeatedGroups++;
+
+        }
+
+        if (seenGroups.has(key)) {
+
+            duplicate++;
+
+            addLog(
+                "wordLog",
+                "第 " + (index + 1) +
+                " 组：整组重复",
+                "error"
+            );
+
+        } else {
+
+            seenGroups.add(key);
+
+        }
+
+        if (words.length === expected) {
+
+            valid++;
+
+            addLog(
+                "wordLog",
+                "第 " + (index + 1) +
+                " 组：数量正确，组内重复 " +
+                repeats + " 个",
+                "success"
+            );
+
+        } else {
+
+            invalid++;
+
+            addLog(
+                "wordLog",
+                "第 " + (index + 1) +
+                " 组：数量错误，实际 " +
+                words.length + " 个",
+                "error"
+            );
+        }
+    });
+
+    $("wordTotal").textContent = groups.length;
+    $("wordValid").textContent = valid;
+    $("wordInvalid").textContent = invalid;
+    $("wordDuplicate").textContent = duplicate;
+    $("repeatGroups").textContent = repeatedGroups;
+    $("repeatWords").textContent = repeatedWords;
+
+    addLog(
+        "wordLog",
+        "检测完成，共 " + groups.length + " 组",
+        "success"
+    );
+}
+
+function clearWordStats() {
+
+    [
+        "wordTotal",
+        "wordValid",
+        "wordInvalid",
+        "wordDuplicate",
+        "repeatGroups",
+        "repeatWords"
+    ].forEach(id => {
+
+        $(id).textContent = "0";
+
+    });
+
+    $("wordLog").textContent = "等待检测...";
+}
+
+function clearWords() {
+
+    $("wordInput").value = "";
+
+    clearWordStats();
+}
+
+// =================================
+// 04 单词批量随机生成
+// =================================
+
+function getTestLibrary() {
+
+    return [...new Set(
+        $("wordLibrary").value
+            .trim()
+            .split(/[\s,，;；]+/)
+            .filter(Boolean)
+    )];
+}
+
+function updateLibraryCount() {
+
+    $("libraryCount").textContent =
+        getTestLibrary().length;
+}
+
+function loadDemoLibrary() {
+
+    // 普通实验标签，不使用钱包恢复词库
+
+    $("wordLibrary").value = Array.from(
+        { length: 2048 },
+        (_, i) =>
+            "sample_" +
+            String(i + 1).padStart(4, "0")
+    ).join("\n");
+
+    updateLibraryCount();
+}
+
+function clearLibrary() {
+
+    $("wordLibrary").value = "";
+
+    updateLibraryCount();
+}
+
+function generateWords() {
+
+    const library = getTestLibrary();
+
+    const size =
+        Number($("wordsPerGroup").value);
+
+    const count =
+        Number($("generateCount").value);
+
+    const allowRepeat =
+        $("repeatRule").value === "yes";
+
+    if (!library.length) {
+
+        alert("请先输入或加载测试词库");
+        return;
+    }
+
+    if (!validInteger(size, 1, 100)) {
+
+        alert("每组数量必须为1至100");
+        return;
+    }
+
+    if (!validInteger(count, 1, 10000)) {
+
+        alert("生成组数必须为1至10000");
+        return;
+    }
+
+    if (!allowRepeat && library.length < size) {
+
+        alert("词库数量不足");
+        return;
+    }
+
+    generatedGroups = [];
+
+    const uniqueGroups = new Set();
+
+    for (let i = 0; i < count; i++) {
+
+        const group = [];
+
+        const pool = allowRepeat
+            ? library
+            : [...library];
+
+        for (let j = 0; j < size; j++) {
+
+            const index = Math.floor(
+                Math.random() * pool.length
+            );
+
+            group.push(pool[index]);
+
+            if (!allowRepeat) {
+
+                pool[index] =
+                    pool[pool.length - 1];
+
+                pool.pop();
+            }
+        }
+
+        const line = group.join(" ");
+
+        uniqueGroups.add(line.toLowerCase());
+
+        generatedGroups.push(
+            "TEST-" + (i + 1) + ": " + line
+        );
+    }
+
+    $("generatedWords").value =
+        generatedGroups.join("\n");
+
+    $("libraryCount").textContent =
+        library.length;
+
+    $("generatedCount").textContent =
+        generatedGroups.length;
+
+    $("generatedUnique").textContent =
+        uniqueGroups.size;
+
+    $("generatedDuplicate").textContent =
+        generatedGroups.length - uniqueGroups.size;
+}
+
+// =================================
+// 复制生成结果
+// =================================
+
+async function copyGenerated() {
+
+    await copyText(
+        $("generatedWords").value
+    );
+}
+
+// =================================
+// 导出 TXT
+// =================================
+
+function exportGenerated() {
+
+    const text = $("generatedWords").value;
+
+    if (!text) {
+
+        alert("请先生成测试单词");
+        return;
+    }
+
+    const blob = new Blob(
+        [text],
+        { type: "text/plain;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+        "word-test-" + Date.now() + ".txt";
+
+    document.body.appendChild(link);
+
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+
+        URL.revokeObjectURL(url);
+
+    }, 1000);
+}
+
+// =================================
+// 清空生成结果
+// =================================
+
+function clearGenerated() {
+
+    generatedGroups = [];
+
+    $("generatedWords").value = "";
+
+    $("generatedCount").textContent = "0";
+    $("generatedUnique").textContent = "0";
+    $("generatedDuplicate").textContent = "0";
+}
+
+// =================================
+// 将生成结果送入单词检测
+// =================================
+
+function sendToWordTest() {
+
+    if (!generatedGroups.length) {
+
+        alert("请先生成测试单词");
+        return;
+    }
+
+    $("wordInput").value =
+        generatedGroups.join("\n");
+
+    $("checkSize").value =
+        normalizeTestLine(generatedGroups[0]).length;
+
+    checkWords();
+
+    $("wordInput").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+// =================================
+// 实时词库统计
+// =================================
+
+$("wordLibrary").addEventListener(
+    "input",
+    updateLibraryCount
+);
 
 </script>
 
